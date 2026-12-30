@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#080b11">
+  <title>APEX Calc — เครื่องคิดเลขวิทยาศาสตร์และวิศวกรรมศาสตร์</title>
+  <!--INLINE_CSS-->
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">∑</div>
+        <span class="brand-label">APEX <sub>PRO</sub></span>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="seg-switch" role="tablist" aria-label="เลือกโหมดหน้าจอ">
+          <button type="button" class="seg-btn active" data-calc-mode="hybrid">Hybrid</button>
+          <button type="button" class="seg-btn" data-calc-mode="notebook">Notebook</button>
+        </div>
+        <button type="button" class="pill-btn" id="btn-angle" title="สลับหน่วยมุม">DEG</button>
+        <button type="button" class="pill-btn active" id="btn-sd" title="สลับเศษส่วน/ทศนิยม">S⇔D</button>
+        <button type="button" class="pill-btn" id="btn-format" title="รูปแบบตัวเลข">NORM</button>
+        <button type="button" class="pill-btn" id="btn-complex" title="รูปแบบจำนวนเชิงซ้อน">a+bi</button>
+        <button type="button" class="pill-btn" id="btn-theme" title="สลับธีมสว่าง/มืด">☀️</button>
+      </div>
+    </header>
+
+    <div class="body-wrap">
+      <!-- iPad / Desktop Left Nav Rail -->
+      <nav class="nav-rail" aria-label="เมนูหลัก">
+        <button type="button" class="nav-item active" data-nav="calc"><span class="nav-ico">🧮</span>คำนวณ</button>
+        <button type="button" class="nav-item" data-nav="graph"><span class="nav-ico">📈</span>กราฟ</button>
+        <button type="button" class="nav-item" data-nav="solve"><span class="nav-ico">⚡</span>แก้สมการ</button>
+        <button type="button" class="nav-item" data-nav="matrix"><span class="nav-ico">▦</span>เมทริกซ์</button>
+        <button type="button" class="nav-item" data-nav="stats"><span class="nav-ico">📊</span>สถิติ</button>
+        <button type="button" class="nav-item" data-nav="basen"><span class="nav-ico">01</span>เลขฐาน</button>
+        <button type="button" class="nav-item" data-nav="units"><span class="nav-ico">📏</span>หน่วย</button>
+      </nav>
+
+      <!-- Workspace -->
+      <main class="workspace">
+        <!-- ================= VIEW 1: CALCULATOR ================= -->
+        <section class="view active" id="view-calc">
+          <div class="calc-layout">
+            <div class="calc-main">
+              <!-- HYBRID MODE -->
+              <div class="hybrid-wrap" id="hybrid-pane">
+                <div class="hybrid-history" id="hybrid-history"></div>
+
+                <div class="calc-display">
+                  <div class="display-meta">
+                    <span>Natural Display · CAS Ready</span>
+                    <button type="button" class="btn sm" id="qa-clear-hist" style="padding:2px 8px;font-size:10.5px">ล้างประวัติ</button>
+                  </div>
+                  <div class="display-pretty" id="display-pretty"></div>
+                  <div class="display-input-row">
+                    <input
+                      id="expr-input"
+                      class="expr-input"
+                      type="text"
+                      inputmode="text"
+                      autocapitalize="off"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="เช่น sin(60), integ(x^2,x,0,3)"
+                    >
+                  </div>
+                  <div class="display-result-row">
+                    <span class="display-alt" id="display-alt"></span>
+                    <div class="display-result" id="display-result">0</div>
+                  </div>
+                </div>
+
+                <!-- Quick CAS & Engineering Actions -->
+                <div class="quick-bar">
+                  <button type="button" class="pill-btn violet" id="qa-diff">d/dx CAS</button>
+                  <button type="button" class="pill-btn violet" id="qa-simp">ลดรูป</button>
+                  <button type="button" class="pill-btn amber" id="qa-roots">หาราก = 0</button>
+                  <button type="button" class="pill-btn active" id="qa-plot">📈 พล็อตกราฟ</button>
+                  <button type="button" class="pill-btn" id="qa-copy">คัดลอก</button>
+                </div>
+
+                <!-- Collapsible Touch Engineering Keypad -->
+                <div class="keypad-shell" id="keypad-shell">
+                  <div class="keypad-tabs">
+                    <div class="kpad-tab-group">
+                      <button type="button" class="kpad-tab active" data-kpad-tab="num">123</button>
+                      <button type="button" class="kpad-tab" data-kpad-tab="fn">f(x)</button>
+                      <button type="button" class="kpad-tab" data-kpad-tab="calc">∫·∠</button>
+                      <button type="button" class="kpad-tab" data-kpad-tab="sym">π·c₀</button>
+                    </div>
+                    <button type="button" class="pill-btn" id="btn-toggle-kpad">▾ ซ่อนแป้น</button>
+                  </div>
+                  <div class="keypad-body">
+                    <div class="keypad-grid" id="keypad-grid"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- NOTEBOOK MODE (Desmos / Math Notes Style) -->
+              <div class="notebook-wrap" id="notebook-pane" style="display:none">
+                <div class="nb-header">
+                  <div>
+                    <strong style="font-size:15px">Math Notebook</strong>
+                    <div style="font-size:12px;color:var(--text-muted)">กำหนดตัวแปร (a = 2), ฟังก์ชัน (f(x) = a*sin(x)) และเลื่อนสไลเดอร์ได้ทันที</div>
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <button type="button" class="btn sm emerald" id="btn-nb-plot-all">📈 ส่งไปกราฟ</button>
+                    <button type="button" class="btn sm primary" id="btn-nb-add">+ เพิ่มบรรทัด</button>
+                  </div>
+                </div>
+                <div class="nb-list" id="nb-list"></div>
+              </div>
+            </div>
+
+            <!-- iPad / Desktop Live Side Graph -->
+            <aside class="calc-side">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border)">
+                <strong style="font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Live Graph Preview</strong>
+                <button type="button" class="btn sm" id="btn-expand-mini">ขยายเต็มจอ ↗</button>
+              </div>
+              <div style="flex:1;position:relative;min-height:200px">
+                <canvas id="mini-graph-canvas" style="width:100%;height:100%;display:block"></canvas>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: GRAPH 2D / 3D ================= -->
+        <section class="view" id="view-graph">
+          <div class="graph-layout">
+            <div class="graph-stage">
+              <div id="graph2d-wrap" style="width:100%;height:100%;position:relative">
+                <canvas id="graph2d-canvas"></canvas>
+                <div class="trace-badge" id="trace-badge" style="display:none"></div>
+              </div>
+              <div id="graph3d-wrap" style="width:100%;height:100%;position:relative;display:none">
+                <canvas id="graph3d-canvas"></canvas>
+              </div>
+
+              <div class="graph-hud-top">
+                <div class="seg-switch" style="background:rgba(15,20,30,0.82);backdrop-filter:blur(10px)">
+                  <button type="button" class="seg-btn active" data-graph-tab="2d">2D</button>
+                  <button type="button" class="seg-btn" data-graph-tab="3d">3D</button>
+                </div>
+                <div style="display:flex;gap:5px">
+                  <button type="button" class="graph-btn" id="g-deriv" title="แสดงเส้นอนุพันธ์ f'(x)">f'(x)</button>
+                  <button type="button" class="graph-btn" id="g-polar" title="สลับกริดเชิงขั้ว">Polar</button>
+                  <button type="button" class="graph-btn" id="g-export" title="บันทึกภาพ PNG">PNG</button>
+                </div>
+              </div>
+
+              <div class="graph-hud-bottom">
+                <button type="button" class="graph-btn" id="g-zoom-in">＋</button>
+                <button type="button" class="graph-btn" id="g-zoom-out">−</button>
+                <button type="button" class="graph-btn" id="g-reset">⌂</button>
+              </div>
+            </div>
+
+            <!-- 2D Curve List Panel -->
+            <div class="graph-panel" id="graph2d-panel">
+              <div class="card-title">
+                <span>สมการกราฟ 2D</span>
+                <button type="button" class="btn sm primary" id="btn-add-curve">+ เพิ่มสมการ</button>
+              </div>
+              <div id="curve-list" style="display:flex;flex-direction:column;gap:6px"></div>
+              <div style="font-size:11px;color:var(--text-dim)">
+                รองรับ: <code>y=sin(x)</code>, <code>y&lt;x^2</code>, <code>r=2+cos(3θ)</code>, <code>(cos(t),sin(2t))</code>, <code>x^2+y^2=9</code> · แตะเส้นเพื่อ Trace หรือหยิก 2 นิ้วเพื่อซูม
+              </div>
+
+              <div class="card" style="padding:10px;gap:8px;margin-top:4px">
+                <div class="card-title"><span>∫ ปริพันธ์จำกัดเขต (พื้นที่ใต้กราฟ)</span></div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <input class="input mono" id="g-int-a" type="number" step="any" value="0" placeholder="a" style="padding:6px 8px">
+                  <span>ถึง</span>
+                  <input class="input mono" id="g-int-b" type="number" step="any" value="3.14159" placeholder="b" style="padding:6px 8px">
+                  <button type="button" class="btn sm violet" id="btn-g-integ">คำนวณ</button>
+                </div>
+                <div class="mono" id="g-int-res" style="font-size:13px;font-weight:700;color:var(--emerald)"></div>
+              </div>
+            </div>
+
+            <!-- 3D Surface Controls Panel -->
+            <div class="graph-panel" id="graph3d-panel" style="display:none">
+              <div class="card-title"><span>กราฟพื้นผิว 3D · z = f(x, y)</span></div>
+              <input class="input mono" id="g3d-expr" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" value="sin(sqrt(x^2 + y^2))">
+              <div class="grid-2">
+                <select class="select" id="g3d-colormap">
+                  <option value="plasma">Plasma</option>
+                  <option value="ocean">Ocean</option>
+                  <option value="neon">Neon</option>
+                </select>
+                <div style="display:flex;gap:5px">
+                  <button type="button" class="btn sm" id="g3d-wire" style="flex:1">Wire</button>
+                  <button type="button" class="btn sm" id="g3d-spin" style="flex:1">หมุน</button>
+                </div>
+              </div>
+              <div class="chip-row">
+                <button type="button" class="chip" data-g3d-preset="sin(sqrt(x^2 + y^2))">ระลอกคลื่น</button>
+                <button type="button" class="chip" data-g3d-preset="(x^2 - y^2)/6">อานม้า</button>
+                <button type="button" class="chip" data-g3d-preset="sin(x)*cos(y)">ลูกคลื่น</button>
+                <button type="button" class="chip" data-g3d-preset="exp(-(x^2+y^2)/6)*3">ระฆังคว่ำ</button>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-dim)">ลากนิ้วเพื่อหมุนมุมมอง 3D · หมุนลูกกลิ้งเมาส์เพื่อซูม</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: SOLVERS & ENGINEERING ================= -->
+        <section class="view scroll-view" id="view-solve">
+          <div class="cards-split">
+            <div class="card">
+              <div class="card-title">
+                <span>สมการพหุนาม (รากจริงและเชิงซ้อน)</span>
+                <select class="select" id="poly-deg" style="width:auto;padding:4px 8px;font-size:12px">
+                  <option value="2">ดีกรี 2</option>
+                  <option value="3">ดีกรี 3</option>
+                  <option value="4">ดีกรี 4</option>
+                </select>
+              </div>
+              <div class="grid-3" id="poly-inputs"></div>
+              <button type="button" class="btn primary" id="btn-solve-poly">แก้สมการพหุนาม</button>
+              <div id="poly-out" style="display:flex;flex-direction:column;gap:6px"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>ระบบสมการเชิงเส้น (AX = b)</span>
+                <select class="select" id="sys-n" style="width:auto;padding:4px 8px;font-size:12px">
+                  <option value="2">2×2</option>
+                  <option value="3" selected>3×3</option>
+                  <option value="4">4×4</option>
+                </select>
+              </div>
+              <div id="sys-inputs"></div>
+              <button type="button" class="btn primary" id="btn-solve-sys">แก้ระบบสมการ</button>
+              <div id="sys-out" style="display:flex;flex-direction:column;gap:6px"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>แก้สมการไม่เชิงเส้น f(x) = 0</span></div>
+              <input class="input mono" id="nl-expr" value="x^3 - 2*x - 5" autocapitalize="off" autocomplete="off">
+              <div class="grid-2">
+                <div class="stat-tile"><span class="stat-label">ช่วงต่ำสุด (a)</span><input class="input mono" id="nl-min" type="number" step="any" value="-10"></div>
+                <div class="stat-tile"><span class="stat-label">ช่วงสูงสุด (b)</span><input class="input mono" id="nl-max" type="number" step="any" value="10"></div>
+              </div>
+              <button type="button" class="btn primary" id="btn-solve-nl">ค้นหารากทั้งหมดในช่วง</button>
+              <div id="nl-out" style="display:flex;flex-direction:column;gap:6px"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>สูตรลัดวิศวกรรม</span></div>
+              <select class="select" id="eng-tool">
+                <option value="ohm">กฎของโอห์ม (Ohm's Law)</option>
+                <option value="vdiv">วงจรแบ่งแรงดัน (Voltage Divider)</option>
+                <option value="rlc">ความถี่เรโซแนนซ์ RLC</option>
+                <option value="proj">การเคลื่อนที่โพรเจกไทล์</option>
+                <option value="gas">แก๊สอุดมคติ PV = nRT</option>
+              </select>
+              <div class="grid-3" id="eng-inputs"></div>
+              <div class="grid-2" id="eng-out"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: MATRIX & VECTOR ================= -->
+        <section class="view scroll-view" id="view-matrix">
+          <div class="cards-split">
+            <div class="card">
+              <div class="card-title">
+                <span>เมทริกซ์ A และ B</span>
+                <div style="display:flex;gap:6px">
+                  <select class="select" id="matA-size" style="width:auto;padding:3px 7px;font-size:12px">
+                    <option value="2">A: 2×2</option>
+                    <option value="3">A: 3×3</option>
+                    <option value="4">A: 4×4</option>
+                  </select>
+                  <select class="select" id="matB-size" style="width:auto;padding:3px 7px;font-size:12px">
+                    <option value="2">B: 2×2</option>
+                    <option value="3">B: 3×3</option>
+                    <option value="4">B: 4×4</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
+                <div>
+                  <div class="stat-label" style="margin-bottom:4px">Matrix A</div>
+                  <div class="mat-grid" id="matA-grid"></div>
+                </div>
+                <div>
+                  <div class="stat-label" style="margin-bottom:4px">Matrix B</div>
+                  <div class="mat-grid" id="matB-grid"></div>
+                </div>
+              </div>
+              <div class="chip-row">
+                <button type="button" class="btn sm primary" data-mat-op="add">A + B</button>
+                <button type="button" class="btn sm primary" data-mat-op="sub">A − B</button>
+                <button type="button" class="btn sm primary" data-mat-op="mul">A × B</button>
+                <button type="button" class="btn sm violet" data-mat-op="det">det/tr/rank</button>
+                <button type="button" class="btn sm violet" data-mat-op="inv">A⁻¹</button>
+                <button type="button" class="btn sm violet" data-mat-op="trans">Aᵀ</button>
+                <button type="button" class="btn sm emerald" data-mat-op="rref">RREF(A)</button>
+                <button type="button" class="btn sm emerald" data-mat-op="eig">Eigen(A)</button>
+                <button type="button" class="btn sm" data-mat-op="pow2">A²</button>
+              </div>
+              <div class="mat-result" id="mat-out">แตะปุ่มการดำเนินการด้านบนเพื่อคำนวณ</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>เวกเตอร์ 3 มิติ (u, v)</span></div>
+              <div class="stat-label">เวกเตอร์ u (x, y, z)</div>
+              <div class="grid-3">
+                <input class="input mono vec-in" id="vu-0" type="number" step="any" value="3">
+                <input class="input mono vec-in" id="vu-1" type="number" step="any" value="4">
+                <input class="input mono vec-in" id="vu-2" type="number" step="any" value="0">
+              </div>
+              <div class="stat-label">เวกเตอร์ v (x, y, z)</div>
+              <div class="grid-3">
+                <input class="input mono vec-in" id="vv-0" type="number" step="any" value="1">
+                <input class="input mono vec-in" id="vv-1" type="number" step="any" value="-2">
+                <input class="input mono vec-in" id="vv-2" type="number" step="any" value="2">
+              </div>
+              <div id="vec-out"></div>
+              <div style="display:flex;justify-content:center;background:var(--surface);border-radius:12px;border:1px solid var(--border);padding:8px">
+                <svg id="vec-svg" width="220" height="190" viewBox="0 0 220 190"></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 5: STATS & PROBABILITY ================= -->
+        <section class="view scroll-view" id="view-stats">
+          <div class="cards-split">
+            <div class="card">
+              <div class="card-title"><span>สถิติตัวแปรเดียว &amp; ฮิสโตแกรม</span></div>
+              <textarea class="textarea mono" id="stats-data" rows="2" placeholder="12, 15, 18, 22..."></textarea>
+              <button type="button" class="btn primary" id="btn-stats-calc">คำนวณสถิติและกราฟ</button>
+              <div class="grid-2" id="stats-out"></div>
+              <div class="chart-box"><canvas id="hist-canvas"></canvas></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>การถดถอย (Regression)</span>
+                <select class="select" id="reg-type" style="width:auto;padding:4px 8px;font-size:12px">
+                  <option value="linear">เชิงเส้น (ax+b)</option>
+                  <option value="quad">กำลังสอง (ax²+bx+c)</option>
+                  <option value="exp">เอกซ์โพเนนเชียล</option>
+                  <option value="pow">พาวเวอร์ (axᵇ)</option>
+                  <option value="log">ลอการิทึม</option>
+                </select>
+              </div>
+              <div class="grid-2">
+                <div><div class="stat-label">ค่า X</div><input class="input mono" id="stats-x"></div>
+                <div><div class="stat-label">ค่า Y</div><input class="input mono" id="stats-y"></div>
+              </div>
+              <div id="reg-out"></div>
+              <div class="chart-box"><canvas id="scatter-canvas"></canvas></div>
+            </div>
+
+            <div class="card" style="grid-column:1 / -1">
+              <div class="card-title">
+                <span>การแจกแจงความน่าจะเป็น</span>
+                <select class="select" id="dist-type" style="width:auto;padding:4px 8px;font-size:12px">
+                  <option value="normal">Normal (Z / Gaussian)</option>
+                  <option value="binom">Binomial B(n, p)</option>
+                  <option value="poisson">Poisson(λ)</option>
+                  <option value="t">Student's t</option>
+                  <option value="chi2">Chi-Square (χ²)</option>
+                </select>
+              </div>
+              <div class="grid-3" id="dist-inputs"></div>
+              <div class="grid-3" id="dist-out"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 6: BASE-N & IEEE-754 ================= -->
+        <section class="view scroll-view" id="view-basen">
+          <div class="cards-split">
+            <div class="card">
+              <div class="card-title">
+                <span>แปลงเลขฐาน (Programmer)</span>
+                <div style="display:flex;gap:5px">
+                  <select class="select" id="base-bits" style="width:auto;padding:3px 6px;font-size:11.5px">
+                    <option value="8">8-bit</option>
+                    <option value="16">16-bit</option>
+                    <option value="32" selected>32-bit</option>
+                    <option value="64">64-bit</option>
+                  </select>
+                  <button type="button" class="btn sm" id="base-signed">Signed</button>
+                </div>
+              </div>
+              <input class="input mono" id="base-input" autocapitalize="characters" autocomplete="off" style="font-size:20px;font-weight:800">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div class="base-row" data-base-radix="16"><span class="base-tag">HEX</span><span class="base-val" id="bv-hex"></span></div>
+                <div class="base-row active" data-base-radix="10"><span class="base-tag">DEC</span><span class="base-val" id="bv-dec"></span></div>
+                <div class="base-row" data-base-radix="8"><span class="base-tag">OCT</span><span class="base-val" id="bv-oct"></span></div>
+                <div class="base-row" data-base-radix="2"><span class="base-tag">BIN</span><span class="base-val" id="bv-bin"></span></div>
+              </div>
+              <div class="stat-label">Bitwise กับค่า B</div>
+              <input class="input mono" id="bit-b" value="15" style="padding:7px 10px">
+              <div class="chip-row">
+                <button type="button" class="btn sm primary" data-bit-op="AND">AND</button>
+                <button type="button" class="btn sm primary" data-bit-op="OR">OR</button>
+                <button type="button" class="btn sm primary" data-bit-op="XOR">XOR</button>
+                <button type="button" class="btn sm violet" data-bit-op="NOT">NOT</button>
+                <button type="button" class="btn sm" data-bit-op="SHL">&lt;&lt; 1</button>
+                <button type="button" class="btn sm" data-bit-op="SHR">&gt;&gt; 1</button>
+                <button type="button" class="btn sm" data-bit-op="ROL">ROL</button>
+                <button type="button" class="btn sm" data-bit-op="ROR">ROR</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>ตารางบิตแบบแตะสลับได้ (32 LSB)</span></div>
+              <div class="bit-grid" id="bit-grid"></div>
+              <div class="card-title" style="margin-top:8px"><span>IEEE-754 Float32 Inspector</span></div>
+              <input class="input mono" id="ieee-in" type="number" step="any" value="3.14159">
+              <div class="ieee-bar" id="ieee-out"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 7: UNITS, CONSTANTS & RESISTOR ================= -->
+        <section class="view scroll-view" id="view-units">
+          <div class="cards-split">
+            <div class="card">
+              <div class="card-title"><span>แปลงหน่วยวิศวกรรม</span></div>
+              <select class="select" id="unit-cat"></select>
+              <div class="grid-2">
+                <input class="input mono" id="unit-val" type="number" step="any" value="1">
+                <select class="select" id="unit-from"></select>
+              </div>
+              <div id="unit-all" style="display:flex;flex-direction:column;gap:5px;max-height:360px;overflow-y:auto"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>ค่าคงที่ฟิสิกส์ CODATA</span></div>
+              <input class="input" id="const-search" placeholder="ค้นหา เช่น แสง, พลังค์, g, e...">
+              <div id="const-list" style="display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>อ่านแถบสีตัวต้านทาน (4-Band)</span></div>
+              <div class="resistor-svg-wrap" id="res-svg"></div>
+              <div class="mono" id="res-out" style="text-align:center;font-size:20px;font-weight:800;color:var(--accent)"></div>
+              <div class="grid-4">
+                <select class="select" id="res-b1" style="padding:6px 4px;font-size:12px"></select>
+                <select class="select" id="res-b2" style="padding:6px 4px;font-size:12px"></select>
+                <select class="select" id="res-m" style="padding:6px 4px;font-size:12px"></select>
+                <select class="select" id="res-t" style="padding:6px 4px;font-size:12px"></select>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>คำอุปสรรค SI (SI Prefixes)</span></div>
+              <div class="grid-4" id="si-prefixes"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav Bar -->
+    <nav class="bottom-nav" aria-label="เมนูด้านล่าง">
+      <button type="button" class="nav-item active" data-nav="calc"><span class="nav-ico">🧮</span>คำนวณ</button>
+      <button type="button" class="nav-item" data-nav="graph"><span class="nav-ico">📈</span>กราฟ</button>
+      <button type="button" class="nav-item" data-nav="solve"><span class="nav-ico">⚡</span>สมการ</button>
+      <button type="button" class="nav-item" data-nav="matrix"><span class="nav-ico">▦</span>เมทริกซ์</button>
+      <button type="button" class="nav-item" data-nav="stats"><span class="nav-ico">📊</span>สถิติ</button>
+      <button type="button" class="nav-item" data-nav="basen"><span class="nav-ico">01</span>ฐาน</button>
+      <button type="button" class="nav-item" data-nav="units"><span class="nav-ico">📏</span>หน่วย</button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!--INLINE_JS-->
+</body>
+</html>
